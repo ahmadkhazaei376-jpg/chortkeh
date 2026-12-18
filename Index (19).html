@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>چرتکه کهربا | محاسبه فروش طلا</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12121a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Tahoma, 'Segoe UI', sans-serif; }
+  body { background:#12121a; color:#f0e9db; min-height:100vh; padding:16px; }
+  .container { max-width:480px; margin:0 auto; }
+  h1 { text-align:center; font-size:1.25rem; color:#e8c15a; margin-bottom:4px; }
+  .subtitle { text-align:center; font-size:.75rem; color:#8b8b9e; margin-bottom:16px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tab { flex:1; padding:12px; text-align:center; border-radius:12px; background:#1c1c28; border:1px solid #33334a; font-size:.85rem; cursor:pointer; transition:.2s; }
+  .tab.active { background:#e8c15a; color:#12121a; font-weight:bold; border-color:#e8c15a; }
+  .card { background:#1c1c28; border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  .card h2 { font-size:.95rem; color:#e8c15a; margin-bottom:14px; border-right:3px solid #e8c15a; padding-right:8px; }
+  label { display:block; font-size:.78rem; color:#a5a5b8; margin:10px 0 4px; }
+  input, select { width:100%; padding:11px 12px; border-radius:10px; border:1px solid #33334a; background:#12121a; color:#f0e9db; font-size:1rem; }
+  input:focus, select:focus { outline:none; border-color:#e8c15a; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  .unit-toggle { display:flex; gap:8px; margin-bottom:6px; }
+  .unit-btn { flex:1; padding:9px; text-align:center; border-radius:10px; background:#12121a; border:1px solid #33334a; font-size:.82rem; cursor:pointer; transition:.2s; }
+  .unit-btn.active { background:#e8c15a; color:#12121a; font-weight:bold; border-color:#e8c15a; }
+  .btn { width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,#e8c15a,#d4a537); color:#12121a; font-size:1rem; font-weight:bold; cursor:pointer; margin-top:12px; }
+  .btn:active { transform:scale(.98); }
+  .result-item { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed #2c2c40; font-size:.88rem; }
+  .result-item:last-child { border-bottom:none; }
+  .result-item .val { color:#e8c15a; font-weight:bold; }
+  .total { background:linear-gradient(135deg,#e8c15a,#d4a537); color:#12121a; border-radius:12px; padding:14px; display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .total .val { font-size:1.15rem; font-weight:900; }
+  .hidden { display:none; }
+  .fmt { font-size:.7rem; color:#6f6f85; margin-top:4px; }
+  .mode-toggle { display:flex; gap:8px; margin-bottom:8px; }
+  .mode-btn { flex:1; padding:10px; text-align:center; border-radius:10px; background:#12121a; border:1px solid #33334a; font-size:.82rem; cursor:pointer; }
+  .mode-btn.active { background:#5a8a4a; color:#fff; border-color:#5a8a4a; font-weight:bold; }
+  .history-item { display:flex; justify-content:space-between; font-size:.8rem; padding:8px 0; border-bottom:1px dashed #2c2c40; }
+  .clear-btn { background:none; border:none; color:#c05a5a; font-size:.75rem; cursor:pointer; margin-top:8px; }
+  .install-btn { display:none; width:100%; padding:12px; border:none; border-radius:12px; background:#2c2c40; color:#e8c15a; font-size:.9rem; font-weight:bold; cursor:pointer; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🪙 چرتکه کهربا</h1>
+  <div class="subtitle">محاسبه‌گر فروش طلا و معاملات طلای دست‌دوم</div>
+
+  <button class="install-btn" id="installBtn" onclick="installApp()">📲 نصب اپ روی گوشی</button>
+
+  <div class="tabs">
+    <div class="tab active" data-t="sell" onclick="setTab('sell')">فروش طلا</div>
+    <div class="tab" data-t="second" onclick="setTab('second')">دست‌دوم (خرید/فروش)</div>
+  </div>
+
+  <!-- ================= تب فروش طلا ================= -->
+  <div id="tab-sell">
+    <div class="card">
+      <h2>قیمت پایه</h2>
+      <label>قیمت هر گرم طلای ۱۸ عیار (تومان)</label>
+      <input type="number" id="gramPrice" placeholder="مثلاً 8600000">
+      <div class="fmt">قیمت آخرین بار ذخیره می‌شود تا دوباره تایپ نکنید</div>
+    </div>
+
+    <div class="card">
+      <h2>مشخصات طلای فروشی</h2>
+      <div class="unit-toggle">
+        <div class="unit-btn active" data-u="gram" onclick="setUnit('gram')">گرم</div>
+        <div class="unit-btn" data-u="mesghal" onclick="setUnit('mesghal')">مثقال</div>
+        <div class="unit-btn" data-u="soot" onclick="setUnit('soot')">سوت</div>
+      </div>
+      <label>وزن</label>
+      <input type="number" id="weight" step="0.001" placeholder="مثلاً 5.5">
+      <div class="row">
+        <div>
+          <label>عیار</label>
+          <select id="karat">
+            <option value="18">۱۸ عیار</option>
+            <option value="21">۲۱ عیار</option>
+            <option value="24">۲۴ عیار (آب‌شده)</option>
+            <option value="14">۱۴ عیار</option>
+          </select>
+        </div>
+        <div>
+          <label>اجرت ساخت (٪)</label>
+          <input type="number" id="wage" value="7" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>سود فروشنده (٪)</label>
+          <input type="number" id="profit" value="7" step="0.1">
+        </div>
+        <div>
+          <label>مالیات ارزش افزوده (٪)</label>
+          <input type="number" id="tax" value="9" step="0.1">
+        </div>
+      </div>
+      <button class="btn" onclick="calculateSell()">محاسبه فروش ✨</button>
+    </div>
+
+    <div class="card hidden" id="sellResult">
+      <h2>نتیجه فروش</h2>
+      <div class="result-item"><span>وزن تبدیل‌شده</span><span class="val" id="sWeight">—</span></div>
+      <div class="result-item"><span>ارزش خالص طلا</span><span class="val" id="sBase">—</span></div>
+      <div class="result-item"><span>اجرت ساخت</span><span class="val" id="sWage">—</span></div>
+      <div class="result-item"><span>سود فروشنده</span><span class="val" id="sProfit">—</span></div>
+      <div class="result-item"><span>مالیات ارزش افزوده</span><span class="val" id="sTax">—</span></div>
+      <div class="total"><span>مبلغ نهایی فروش</span><span class="val" id="sTotal">—</span></div>
+    </div>
+  </div>
+
+  <!-- ================= تب دست‌دوم ================= -->
+  <div id="tab-second" class="hidden">
+    <div class="card">
+      <h2>قیمت پایه</h2>
+      <label>قیمت هر گرم طلای ۱۸ عیار (تومان)</label>
+      <input type="number" id="gramPrice2" placeholder="مثلاً 8600000">
+    </div>
+
+    <div class="card">
+      <h2>نوع معامله</h2>
+      <div class="mode-toggle">
+        <div class="mode-btn active" data-m="buy" onclick="setMode('buy')">🛒 خرید از مشتری</div>
+        <div class="mode-btn" data-m="sell" onclick="setMode('sell')">💰 فروش به مشتری</div>
+      </div>
+
+      <div class="unit-toggle">
+        <div class="unit-btn active" data-u2="gram" onclick="setUnit2('gram')">گرم</div>
+        <div class="unit-btn" data-u2="mesghal" onclick="setUnit2('mesghal')">مثقال</div>
+        <div class="unit-btn" data-u2="soot" onclick="setUnit2('soot')">سوت</div>
+      </div>
+      <label>وزن</label>
+      <input type="number" id="weight2" step="0.001" placeholder="مثلاً 12.4">
+      <div class="row">
+        <div>
+          <label>عیار</label>
+          <select id="karat2">
+            <option value="18">۱۸ عیار</option>
+            <option value="21">۲۱ عیار</option>
+            <option value="24">۲۴ عیار (آب‌شده)</option>
+            <option value="14">۱۴ عیار</option>
+          </select>
+        </div>
+        <div>
+          <label>اجرت ساخت (٪)</label>
+          <input type="number" id="wage2" value="0" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label id="profitLabel2">کسر خرید از مشتری (٪)</label>
+          <input type="number" id="profit2" value="5" step="0.1">
+        </div>
+        <div>
+          <label>مالیات ارزش افزوده (٪)</label>
+          <input type="number" id="tax2" value="0" step="0.1">
+        </div>
+      </div>
+      <button class="btn" onclick="calculateSecond()">محاسبه معامله ✨</button>
+    </div>
+
+    <div class="card hidden" id="secondResult">
+      <h2 id="secondResultTitle">نتیجه معامله</h2>
+      <div class="result-item"><span>وزن تبدیل‌شده</span><span class="val" id="dWeight">—</span></div>
+      <div class="result-item"><span>ارزش خالص طلا</span><span class="val" id="dBase">—</span></div>
+      <div class="result-item" id="dWageRow"><span>اجرت ساخت</span><span class="val" id="dWage">—</span></div>
+      <div class="result-item"><span id="dAdjustLabel">تنظیم خرید/فروش</span><span class="val" id="dAdjust">—</span></div>
+      <div class="result-item" id="dTaxRow"><span>مالیات ارزش افزوده</span><span class="val" id="dTax">—</span></div>
+      <div class="total"><span id="dTotalLabel">مبلغ نهایی</span><span class="val" id="dTotal">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>تاریخچه معاملات دست‌دوم</h2>
+      <div id="historyList"><div class="fmt">هنوز معامله‌ای ثبت نشده</div></div>
+      <button class="clear-btn" onclick="clearHistory()">🗑 پاک کردن تاریخچه</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MESGHAL = 4.608;
+let unit = 'gram', unit2 = 'gram', mode2 = 'buy';
+
+/* ---------- ذخیره قیمت گرم ---------- */
+const savedPrice = localStorage.getItem('amberGramPrice');
+if (savedPrice){
+  document.getElementById('gramPrice').value = savedPrice;
+  document.getElementById('gramPrice2').value = savedPrice;
+}
+function savePrice(v){
+  if (v > 0){
+    localStorage.setItem('amberGramPrice', v);
+    const other = document.getElementById(v === parseFloat(document.getElementById('gramPrice').value) ? 'gramPrice2' : 'gramPrice');
+  }
+}
+document.getElementById('gramPrice').addEventListener('input', e => {
+  localStorage.setItem('amberGramPrice', e.target.value);
+  document.getElementById('gramPrice2').value = e.target.value;
+});
+document.getElementById('gramPrice2').addEventListener('input', e => {
+  localStorage.setItem('amberGramPrice', e.target.value);
+  document.getElementById('gramPrice').value = e.target.value;
+});
+
+/* ---------- تب‌ها و واحدها ---------- */
+function setTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.t===t));
+  document.getElementById('tab-sell').classList.toggle('hidden', t!=='sell');
+  document.getElementById('tab-second').classList.toggle('hidden', t!=='second');
+}
+function setUnit(u){
+  unit = u;
+  document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('active', b.dataset.u===u));
+}
+function setUnit2(u){
+  unit2 = u;
+  document.querySelectorAll('[data-u2]').forEach(b=>b.classList.toggle('active', b.dataset.u2===u));
+}
+function setMode(m){
+  mode2 = m;
+  document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('active', b.dataset.m===m));
+  document.getElementById('profitLabel2').textContent = m==='buy' ? 'کسر خرید از مشتری (٪)' : 'سود فروش به مشتری (٪)';
+}
+
+/* ---------- ابزارها ---------- */
+function fmt(n){ return Math.round(n).toLocaleString('fa-IR') + ' تومان'; }
+function g(v){ return parseFloat(document.getElementById(v).value) || 0; }
+function toGram(w, u){ return u==='gram' ? w : u==='mesghal' ? w*MESGHAL : w*0.01; }
+
+/* ---------- تب فروش طلا ---------- */
+function calculateSell(){
+  const w = g('weight');
+  const gp = g('gramPrice');
+  if (!w || !gp){ alert('لطفاً وزن و قیمت گرم ۱۸ عیار را وارد کنید'); return; }
+
+  const weightG = toGram(w, unit);
+  const karat = g('karat');
+  const base = weightG * gp * (karat/18);
+  const wageAmt = base * g('wage')/100;
+  const profitAmt = (base + wageAmt) * g('profit')/100;
+  const taxable = base + wageAmt + profitAmt;
+  const taxAmt = taxable * g('tax')/100;
+  const total = taxable + taxAmt;
+
+  document.getElementById('sWeight').textContent = weightG.toFixed(3) + ' گرم';
+  document.getElementById('sBase').textContent = fmt(base);
+  document.getElementById('sWage').textContent = fmt(wageAmt);
+  document.getElementById('sProfit').textContent = fmt(profitAmt);
+  document.getElementById('sTax').textContent = fmt(taxAmt);
+  document.getElementById('sTotal').textContent = fmt(total);
+  document.getElementById('sellResult').classList.remove('hidden');
+}
+
+/* ---------- تب دست‌دوم ---------- */
+function calculateSecond(){
+  const w = g('weight2');
+  const gp = g('gramPrice2');
+  if (!w || !gp){ alert('لطفاً وزن و قیمت گرم ۱۸ عیار را وارد کنید'); return; }
+
+  const weightG = toGram(w, unit2);
+  const karat = g('karat2');
+  const base = weightG * gp * (karat/18);
+  const wagePct = g('wage2'), adjPct = g('profit2'), taxPct = g('tax2');
+
+  let wageAmt = 0, adjAmt = 0, taxAmt = 0, total = 0;
+  const isBuy = mode2 === 'buy';
+
+  if (isBuy){
+    adjAmt = base * adjPct/100;
+    total = base - adjAmt;
+    document.getElementById('dAdjustLabel').textContent = 'کسر خرید از مشتری';
+    document.getElementById('dTotalLabel').textContent = 'مبلغ پرداختی به مشتری';
+  } else {
+    wageAmt = base * wagePct/100;
+    adjAmt = (base + wageAmt) * adjPct/100;
+    const taxable = base + wageAmt + adjAmt;
+    taxAmt = taxable * taxPct/100;
+    total = taxable + taxAmt;
+    document.getElementById('dAdjustLabel').textContent = 'سود فروشنده';
+    document.getElementById('dTotalLabel').textContent = 'مبلغ دریافتی از مشتری';
+  }
+
+  document.getElementById('secondResultTitle').textContent = isBuy ? 'نتیجه خرید از مشتری' : 'نتیجه فروش به مشتری';
+  document.getElementById('dWeight').textContent = weightG.toFixed(3) + ' گرم';
+  document.getElementById('dBase').textContent = fmt(base);
+  document.getElementById('dWage').textContent = fmt(wageAmt);
+  document.getElementById('dAdjust').textContent = fmt(adjAmt);
+  document.getElementById('dTax').textContent = fmt(taxAmt);
+  document.getElementById('dWageRow').style.display = (isBuy && wageAmt===0) ? 'none' : 'flex';
+  document.getElementById('dTaxRow').style.display = taxAmt===0 ? 'none' : 'flex';
+  document.getElementById('dTotal').textContent = fmt(total);
+  document.getElementById('secondResult').classList.remove('hidden');
+
+  addHistory(isBuy, weightG, karat, total);
+}
+
+/* ---------- تاریخچه ---------- */
+function addHistory(isBuy, weightG, karat, total){
+  let h = JSON.parse(localStorage.getItem('amberHistory') || '[]');
+  h.unshift({ t: new Date().toLocaleString('fa-IR'), type: isBuy?'خرید':'فروش', w: weightG, k: karat, total });
+  if (h.length > 20) h = h.slice(0,20);
+  localStorage.setItem('amberHistory', JSON.stringify(h));
+  renderHistory();
+}
+function renderHistory(){
+  const h = JSON.parse(localStorage.getItem('amberHistory') || '[]');
+  const el = document.getElementById('historyList');
+  if (!h.length){ el.innerHTML = '<div class="fmt">هنوز معامله‌ای ثبت نشده</div>'; return; }
+  el.innerHTML = h.map(x =>
+    `<div class="history-item"><span>${x.type} — ${x.w.toFixed(2)} گرم / ${x.k} عیار</span><span style="color:#e8c15a">${Math.round(x.total).toLocaleString('fa-IR')} ت</span></div>`
+  ).join('');
+}
+function clearHistory(){ localStorage.removeItem('amberHistory'); renderHistory(); }
+renderHistory();
+
+/* ---------- نصب PWA ---------- */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'block';
+});
+function installApp(){
+  if (deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+  }
+}
+
+/* ---------- ثبت سرویس‌ورکر ---------- */
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
